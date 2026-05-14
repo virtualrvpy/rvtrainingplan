@@ -8,11 +8,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="/rvtrainingplan/assets/index-Df5BWOYA.js"></script>
+    <script type="module" crossorigin src="/rvtrainingplan/assets/index-DukjSRnH.js"></script>
     <link rel="stylesheet" crossorigin href="/rvtrainingplan/assets/index-DMnrGSxs.css">
   </head>
   <body>
-    <main id="app">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" style="position: fixed; inset: 0; background: var(--bg-main); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease;">
+      <div style="width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+      <p style="margin-top: 1rem; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.1em;">SINCRONIZANDO...</p>
+      <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+    </div>
+    
+    <main id="app" style="opacity: 0; transition: opacity 0.3s ease;">
       <!-- DASHBOARD VIEW -->
       <section id="view-dashboard" class="view active">
         <div class="app-title-container">
