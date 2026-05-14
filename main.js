@@ -2,6 +2,10 @@
 let countdownInterval = null;
 const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sab', 'Dom'];
 
+import { db, ref, set, onValue } from './firebase.js';
+
+const DB_PATH = 'userState_rodrigo'; // Unique path for this user
+
 let appState = {
   startDate: new Date().toISOString().split('T')[0],
   plan: [
@@ -34,49 +38,69 @@ function createEmptyMicro(num) {
   };
 }
 
-// Load state from local storage
-function loadState() {
-  const saved = localStorage.getItem('trainingPlanState');
-  if (saved) {
-    try {
-      appState = JSON.parse(saved);
-      if (!appState.plan || !appState.startDate) throw new Error("Invalid state");
-      if (!appState.races) appState.races = []; // Migrate older states
-      if (!appState.prs) {
-        appState.prs = [
-          { distance: '400m', time: '', date: '' },
-          { distance: '1/2 milla', time: '', date: '' },
-          { distance: '1km', time: '', date: '' },
-          { distance: '1 milla', time: '', date: '' },
-          { distance: '5km', time: '', date: '' },
-          { distance: '10km', time: '', date: '' },
-          { distance: '21 km', time: '', date: '' }
-        ];
-      }
-    } catch (e) {
-      appState = {
-        startDate: new Date().toISOString().split('T')[0],
-        plan: [createEmptyMicro(1), createEmptyMicro(2), createEmptyMicro(3), createEmptyMicro(4)],
-        races: [],
-        prs: [
-          { distance: '400m', time: '', date: '' },
-          { distance: '1/2 milla', time: '', date: '' },
-          { distance: '1km', time: '', date: '' },
-          { distance: '1 milla', time: '', date: '' },
-          { distance: '5km', time: '', date: '' },
-          { distance: '10km', time: '', date: '' },
-          { distance: '21 km', time: '', date: '' }
-        ]
-      };
-      saveState();
-    }
-  } else {
-    saveState();
-  }
+function saveState() {
+  set(ref(db, DB_PATH), appState);
 }
 
-function saveState() {
-  localStorage.setItem('trainingPlanState', JSON.stringify(appState));
+function loadState() {
+  const stateRef = ref(db, DB_PATH);
+  
+  onValue(stateRef, (snapshot) => {
+    const data = snapshot.val();
+    
+    // Hide loading overlay smoothly
+    const overlay = document.getElementById('loading-overlay');
+    const appContainer = document.getElementById('app');
+    if (overlay && overlay.style.display !== 'none') {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.style.display = 'none', 300);
+      if (appContainer) appContainer.style.opacity = '1';
+    }
+
+    if (data) {
+      try {
+        appState = data;
+        if (!appState.plan || !appState.startDate) throw new Error("Invalid state");
+        if (!appState.races) appState.races = [];
+        if (!appState.prs) {
+          appState.prs = [
+            { distance: '400m', time: '', date: '' },
+            { distance: '1/2 milla', time: '', date: '' },
+            { distance: '1km', time: '', date: '' },
+            { distance: '1 milla', time: '', date: '' },
+            { distance: '5km', time: '', date: '' },
+            { distance: '10km', time: '', date: '' },
+            { distance: '21 km', time: '', date: '' }
+          ];
+        }
+      } catch (e) {
+        console.error("Error cargando estado:", e);
+        initializeEmptyState();
+      }
+    } else {
+      initializeEmptyState();
+    }
+    
+    updateUI();
+  });
+}
+
+function initializeEmptyState() {
+  appState = {
+    startDate: new Date().toISOString().split('T')[0],
+    plan: [createEmptyMicro(1), createEmptyMicro(2), createEmptyMicro(3), createEmptyMicro(4)],
+    races: [],
+    prs: [
+      { distance: '400m', time: '', date: '' },
+      { distance: '1/2 milla', time: '', date: '' },
+      { distance: '1km', time: '', date: '' },
+      { distance: '1 milla', time: '', date: '' },
+      { distance: '5km', time: '', date: '' },
+      { distance: '10km', time: '', date: '' },
+      { distance: '21 km', time: '', date: '' }
+    ]
+  };
+  saveState();
 }
 
 // Map description to type
